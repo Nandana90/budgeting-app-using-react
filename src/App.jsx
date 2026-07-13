@@ -2,24 +2,36 @@ import { useEffect, useState } from "react";
 import "./App.css";
 
 function App() {
-  const [budget, setBudget] = useState("");
-  const [budgetAmount, setBudgetAmount] = useState(0);
+const [incomeName, setIncomeName] = useState("");
+const [incomeAmount, setIncomeAmount] = useState("");
+
+const [income, setIncome] = useState([]);
   const [expenseName, setExpenseName] = useState("");
   const [expenseAmount, setExpenseAmount] = useState("");
   const [expenses, setExpenses] = useState([]);
 
-  useEffect(() => {
-    const savedBudget = JSON.parse(localStorage.getItem("budget")) || 0;
-    const savedExpenses = JSON.parse(localStorage.getItem("expenses")) || [];
+useEffect(() => {
+  const savedIncome =
+    JSON.parse(localStorage.getItem("income")) || [];
 
-    setBudgetAmount(savedBudget);
-    setExpenses(savedExpenses);
-  }, []);
+  const savedExpenses =
+    JSON.parse(localStorage.getItem("expenses")) || [];
 
-  useEffect(() => {
-    localStorage.setItem("budget", JSON.stringify(budgetAmount));
-    localStorage.setItem("expenses", JSON.stringify(expenses));
-  }, [budgetAmount, expenses]);
+  setIncome(savedIncome);
+  setExpenses(savedExpenses);
+}, []);
+
+useEffect(() => {
+  localStorage.setItem(
+    "income",
+    JSON.stringify(income)
+  );
+
+  localStorage.setItem(
+    "expenses",
+    JSON.stringify(expenses)
+  );
+}, [income, expenses]);
 
   const totalExpense = expenses.reduce(
     (total, item) => total + Number(item.amount),
@@ -59,10 +71,37 @@ function App() {
     setExpenseAmount("");
   }
 
+  function addIncome(e) {
+  e.preventDefault();
+
+  if (
+    incomeName.trim() === "" ||
+    Number(incomeAmount) <= 0
+  ) {
+    alert("Please enter valid income.");
+    return;
+  }
+
+  const newIncome = {
+    id: Date.now(),
+    name: incomeName,
+    amount: Number(incomeAmount),
+  };
+
+  setIncome([...income, newIncome]);
+
+  setIncomeName("");
+  setIncomeAmount("");
+}
+
   function deleteExpense(id) {
     setExpenses(expenses.filter((expense) => expense.id !== id));
   }
-
+function deleteIncome(id) {
+  setIncome(
+    income.filter((item) => item.id !== id)
+  );
+}
   function resetAll() {
     setBudgetAmount(0);
     setExpenses([]);
